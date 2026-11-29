@@ -34,6 +34,10 @@ import socket
 import subprocess
 if os.geteuid()!=0 or socket.gethostname()!=HOSTNAME:
     raise SystemExit('EXPECTED_DLPC_ROOT')
+if HOSTNAME in ('J406.2020067.notebook.dlpc', 'J4168.2020067.notebook.dlpc'):
+    owner=Path('/home/2020067/.local/share/intelligentai/recovery/production-owner')
+    if owner.is_symlink() or not owner.is_file() or owner.read_text()!=HOSTNAME+'\\n':
+        raise SystemExit('PRODUCTION_OWNER_REQUIRED')
 if Path('/var/lib/intelligentai-actions/.runner').is_file():
     config='/opt/intelligentai/cicd/runner-supervisord.conf'
     binary=BINARY
@@ -188,9 +192,10 @@ def register(body):
     if not isinstance(token,str) or not token or len(token)>4096:
         raise ValueError('INVALID_REGISTRATION_TOKEN')
     result=subprocess.run(['/usr/sbin/runuser','-u',ACCOUNT,'--',str(HOME/'config.sh'),
-        '--unattended','--url','https://github.com/voice-coaching/intelligentAI',
+        '--unattended','--url','https://github.com/voice-coaching/VC-AI',
         '--token',token,'--name',host_identity.current().runner_name,
-        '--labels','intelligentai-dlpc-deploy','--work','_work'],
+        '--labels','intelligentai-dlpc-deploy,' + host_identity.current().runner_name,
+        '--work','_work'],
         cwd=HOME,capture_output=True,timeout=120)
     if result.returncode:raise ValueError('RUNNER_REGISTRATION_FAILED_INSPECT_PRIVATE_DIAGNOSTICS')
     token=None
@@ -208,7 +213,8 @@ def register(body):
     result=subprocess.run(['/usr/bin/python3','-I',str(OPS/'start_runner.py')],capture_output=True,timeout=30)
     if result.returncode:raise ValueError('RUNNER_SUPERVISOR_START_FAILED')
     return dict(stage='registered',account=ACCOUNT,uid=entry.pw_uid,
-                name=host_identity.current().runner_name,label='intelligentai-dlpc-deploy')
+                name=host_identity.current().runner_name,label='intelligentai-dlpc-deploy',
+                hostLabel=host_identity.current().runner_name)
 
 
 def main():

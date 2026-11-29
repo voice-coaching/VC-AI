@@ -64,6 +64,12 @@ def main():
         f"-R 127.0.0.1:{aws['tunnel']['tts']}:127.0.0.1:8083 "
         f"ec2-user@{aws['host']}"
     )
+    if identity.recovery == 'dlpc-j4168-20261129':
+        # The migration's temporary admin connection must not become a separate
+        # unrecoverable dependency. Keep all three restricted forwards together.
+        destination = f"ec2-user@{aws['host']}"
+        ssh_command = ssh_command[:-len(destination)] + (
+            f"-R 127.0.0.1:{aws['tunnel']['admin']}:127.0.0.1:22 " + destination)
     if args.run_client:
         run_client(ssh_command)
         return

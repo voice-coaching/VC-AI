@@ -85,7 +85,14 @@ def main():
             if json.loads(restore_state.read_bytes()).get('status') != 'assets_restored_not_started':
                 raise ValueError('INCOMPLETE_RESTORE_REQUIRES_OPERATOR')
         from restore_runtime_overlay import SHA256
-        if identity.recovery == 'dlpc-j406-20261016':
+        if identity.recovery == 'dlpc-j4168-20261129':
+            if not any(assets):
+                record('restoring_j4168_runtime_snapshot')
+                run('restore_assets_j4168.py', timeout=10800)
+            record('checking_cuda_libraries')
+            from restore_cuda_libraries import verify
+            verify()
+        elif identity.recovery == 'dlpc-j406-20261016':
             # One verified J406 archive holds the trees, current overlay and cuDNN.
             from restore_assets_j406 import BUNDLE_SHA256, STAGE
             if BUNDLE_SHA256 != SHA256:
@@ -121,9 +128,16 @@ def main():
             raise ValueError('PARTIAL_SETTINGS_REQUIRE_OPERATOR')
         if not any(p.exists() for p in files):
             record('receiving_settings')
-            run('receive_settings.py', export('settings'))
+            operation = 'settings-j4168' if identity.recovery == 'dlpc-j4168-20261129' else 'settings'
+            run('receive_settings.py', export(operation))
         coordinated = TOOLS / 'coordinated-source/selected.json'
-        if coordinated.exists() or coordinated.is_symlink():
+        if identity.recovery == 'dlpc-j4168-20261129':
+            # The current snapshot already includes its CORE/H5 and deployment
+            # receipt. Replaying the old host's selector would downgrade later
+            # Actions deployments and reconstruct obsolete model selections.
+            record('installing_j4168_operations')
+            run('install_j4168_operations.py')
+        elif coordinated.exists() or coordinated.is_symlink():
             record('restoring_coordinated_main_source')
             run('coordinated_release.py', timeout=300)
         else:
@@ -197,7 +211,7 @@ def main():
         # host's name here, recovery only starts closed diagnostic services, so a
         # restart cannot admit in parallel with the server that owns the public route.
         owner = identity.home / '.local/share/intelligentai/recovery/production-owner'
-        if identity.recovery == 'dlpc-j406-20261016' and (
+        if identity.recovery in {'dlpc-j406-20261016', 'dlpc-j4168-20261129'} and (
                 owner.is_symlink() or not owner.is_file() or owner.read_text() != identity.hostname + '\n'):
             record('starting_diagnostic_services_not_production_owner')
             run('bootstrap.py')
@@ -206,6 +220,10 @@ def main():
         record('starting_production_services')
         run('start_production.py', timeout=3600)
         record('production_services_ready')
+        if identity.recovery == 'dlpc-j4168-20261129':
+            record('restoring_j4168_deployment_runner')
+            run('restore_runner_j4168.py', timeout=900)
+            record('production_and_deployment_ready')
 
 
 if __name__ == '__main__':

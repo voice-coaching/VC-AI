@@ -1,18 +1,18 @@
 # 실행 환경 운영 안내 — DLPC / 과거 RunPod
 
-파일명은 기존 링크 호환을 위해 유지한다. 최근 기록은 [2026-10-16 J3990 → J406 이전](../docs/canonical-integration/dlpc-to-dlpc-migration-execution-20261016.md)이다. 문서 작업을 위해 GPU나 원격 서비스를 시작하지 않는다.
+파일명은 기존 링크 호환을 위해 유지한다. 최근 기록은 [2026-11-29 J406 → J4168 이전](../docs/canonical-integration/dlpc-j4168-migration-20261129.md)이다. 문서 작업을 위해 GPU나 원격 서비스를 시작하지 않는다.
 
 ## 대상과 근거
 
 | 범위 | 정본·진입점 |
 |---|---|
-| host별 사용자·UID/GID·SSH·터널·복구 profile | [host_identity.py](../deploy/dlpc/host_identity.py). J3990과 J406 설정을 섞지 않는다. 알 수 없는 host는 거부한다. |
+| host별 사용자·UID/GID·SSH·터널·복구 profile | [host_identity.py](../deploy/dlpc/host_identity.py). J3990·J406·J4168 설정을 섞지 않는다. 알 수 없는 host는 거부한다. |
 | DLPC 복구·시작 | [배포 안내](../deploy/dlpc/README.md), [recover_on_start.py](../deploy/dlpc/recover_on_start.py), [start_production.py](../deploy/dlpc/start_production.py), [startup hook](../deploy/dlpc/install_startup_hook.py) |
 | 배포 controller·설치 identity | [github_deploy.py](../deploy/dlpc/github_deploy.py), [deployed_release.py](../deploy/dlpc/deployed_release.py), [실제 workflow](../.github/workflows/deploy-dlpc.yml) |
 | 장애 이력 | [10/15 cold 복구](../docs/canonical-integration/incident-20261015-dlpc-cold-recovery.md), [10/16 이전](../docs/canonical-integration/dlpc-to-dlpc-migration-execution-20261016.md) |
 | 과거 RunPod 복구 | [RunPod 안내](../deploy/runpod/README.md). [Clova 안내](../deploy/runpod/README.legacy-clova.md)는 폐기 경로의 이력이다. |
 
-10/16 기록은 J406으로의 전환과 당시 readiness를 보고한다. 10/7 기록의 RunPod `EXITED`는 당시 중지 관측이며 현재 Pod 상태·볼륨 과금은 이번 조사에서 확인하지 않았다. 과거 주소·PID·GPU·가격을 운영 기본값으로 복사하지 않는다.
+11/29 기록은 J4168의 운영 전환과 당시 readiness를 보고한다. J406은 롤백 설치를 보존한 채 분석·TTS·러너를 중지하고 자동 시작 소유권을 차단했다. 이전 RunPod 상태·볼륨 과금은 이번 조사에서 확인하지 않았다. 과거 주소·PID·GPU·가격을 운영 기본값으로 복사하지 않는다.
 
 ## 운영 요청의 순서
 

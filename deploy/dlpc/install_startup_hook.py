@@ -19,6 +19,10 @@ FILES = ('recover_on_start.py', 'bootstrap.py', 'prepare_restored_runtime.py',
 FILES += ('restore_direct_resident.py', 'restore_resident_health.py',
           'restore_tts_runtime.py', 'start_production.py')
 FILES += ('host_identity.py', 'deployed_release.py', 'restore_assets_j406.py', 'restore_host_compat.py')
+FILES += ('restore_assets_j4168.py', 'install_j4168_operations.py', 'restore_runner_j4168.py',
+          'install_actions_runner.py', 'deploy_source.py', 'github_deploy.py',
+          'coordinated_release.py', 'install_startup_hook.py', 'jupyter_server_config.py')
+FILES += ('start_aws_tunnel.py',)
 # restore_host_compat.py reads the patched sources beside itself (same checkout).
 COMPAT = {'canonical_process_guard.host-compat.py': 'src/voice_coach/backend_analysis/canonical_process_guard.py',
           'canonical_producer.host-compat.py': 'src/voice_coach/backend_analysis/canonical_producer.py'}

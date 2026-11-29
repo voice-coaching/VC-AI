@@ -43,7 +43,7 @@ def verified_changes(body, token):
         def redirect_request(self, *args, **kwargs):return None
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
     def github(path):
-        request = urllib.request.Request('https://api.github.com/repos/voice-coaching/intelligentAI/'+path,
+        request = urllib.request.Request('https://api.github.com/repos/voice-coaching/VC-AI/'+path,
             headers={'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json'})
         with opener.open(request, timeout=20) as response:
             raw = response.read(8*1024**2+1)

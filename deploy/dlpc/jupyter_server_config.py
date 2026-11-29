@@ -8,6 +8,8 @@ _DLPC_HOOK_HOSTS = {
     'J3990.2020067.notebook.dlpc': (120067, '/usr/bin/python3'),
     'J406.2020067.notebook.dlpc': (
         120067, '/home/2020067/.local/share/intelligentai/python/cpython-3.12.3/bin/python3.12'),
+    'J4168.2020067.notebook.dlpc': (
+        120067, '/home/2020067/.local/share/intelligentai/python/cpython-3.12.3/bin/python3.12'),
 }
 _dlpc_hook = _DLPC_HOOK_HOSTS.get(_socket.gethostname())
 if _dlpc_hook and _os.getuid() == _dlpc_hook[0]:

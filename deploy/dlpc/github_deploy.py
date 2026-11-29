@@ -52,14 +52,14 @@ def blob(revision, path):
 
 
 def main():
-    if (os.environ.get('GITHUB_REPOSITORY') != 'voice-coaching/intelligentAI'
+    if (os.environ.get('GITHUB_REPOSITORY') != 'voice-coaching/VC-AI'
             or os.environ.get('GITHUB_REF') != 'refs/heads/main'
             or os.environ.get('GITHUB_EVENT_NAME') not in ('push', 'workflow_dispatch', 'schedule')):
         raise ValueError('MAIN_DEPLOYMENT_ONLY')
     target = os.environ['DEPLOY_REVISION']
     if not re.fullmatch('[0-9a-f]{40}', target) or git('rev-parse', 'HEAD').decode().strip() != target:
         raise ValueError('CHECKOUT_REVISION_MISMATCH')
-    request = urllib.request.Request('https://api.github.com/repos/voice-coaching/intelligentAI/git/ref/heads/main',
+    request = urllib.request.Request('https://api.github.com/repos/voice-coaching/VC-AI/git/ref/heads/main',
         headers={'Authorization': 'Bearer '+os.environ['GH_TOKEN'], 'Accept': 'application/vnd.github+json'})
     class NoRedirect(urllib.request.HTTPRedirectHandler):
         def redirect_request(self, *args, **kwargs):return None

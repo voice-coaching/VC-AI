@@ -97,7 +97,7 @@ def verify_main(manifest, token):
             return None
     opener = urllib.request.build_opener(NoRedirect())
     def github(path):
-        request = urllib.request.Request('https://api.github.com/repos/voice-coaching/intelligentAI/'+path,
+        request = urllib.request.Request('https://api.github.com/repos/voice-coaching/VC-AI/'+path,
             headers={'Authorization': 'Bearer '+token, 'Accept': 'application/vnd.github+json'})
         with opener.open(request, timeout=20) as response:
             raw = response.read(4*1024**2+1)
@@ -489,8 +489,11 @@ def restore():
            for n, row in manifest['files'].items()):
         import restore_gpt_latency
         restore_gpt_latency.stopped()
-    import restore_sol61_model
-    restore_sol61_model.assets()
+    if host_identity.current().recovery != 'dlpc-j4168-20261129':
+        # J4168 restores the current complete runtime snapshot. Reconstructing
+        # historical Sol assets would require unrelated legacy recovery payloads.
+        import restore_sol61_model
+        restore_sol61_model.assets()
     release_assets(payload, manifest, install=True)
     install(payload, manifest)
     settings(manifest)
@@ -504,7 +507,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--activate', metavar='REVISION')
     args = parser.parse_args()
-    require(host_identity.require_root().recovery == 'dlpc-j406-20261016', 'COORDINATED_HOST')
+    require(host_identity.require_root().recovery in
+            {'dlpc-j406-20261016', 'dlpc-j4168-20261129'}, 'COORDINATED_HOST')
     os.umask(0o077)
     controller.OPS.mkdir(mode=0o700, parents=True, exist_ok=True)
     for name in ('deploy_source.py', 'host_identity.py'):

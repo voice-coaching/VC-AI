@@ -24,7 +24,7 @@ concurrency:
 
 jobs:
   preflight:
-    if: github.repository == 'voice-coaching/intelligentAI' && github.ref == 'refs/heads/main'
+    if: github.repository == 'voice-coaching/VC-AI' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     steps:
       - name: Require completed DLPC enrollment
@@ -37,8 +37,8 @@ jobs:
           fi
   deploy:
     needs: preflight
-    if: github.repository == 'voice-coaching/intelligentAI' && github.ref == 'refs/heads/main'
-    runs-on: [self-hosted, Linux, X64, intelligentai-dlpc-deploy]
+    if: github.repository == 'voice-coaching/VC-AI' && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, Linux, X64, intelligentai-dlpc-deploy, intelligentai-dlpc-j4168]
     timeout-minutes: 50
     steps:
       - name: Check out the exact main revision
