@@ -132,4 +132,57 @@ AWS의 root 전용 `migration-j4168-20261129/runner-backup.json`과 4168의
 
 이번 이전에 남은 설정은 없다. 컨테이너 재생성 후 전체 복구 동작은 실행하지
 않았으며, 현재 등록과 운영 상태 및 credential 복구 경로의 일치까지 확인했다.
-J406의 기존 설치·운영 파일은 롤백용으로 보존한다.
+J406의 기존 설치·결과는 아래 연결 해제 후 오프라인 자료로 보존한다.
+
+## J406 운영 연결 완전 해제
+
+2026-11-29 **08:30:33 UTC**, 사용자의 완전 연결 해제 요청에 따라 J406의
+운영 연결과 자동 재연결 경로를 폐기했다. J406의 기존 터널은 이전 중
+롤백을 위해 남아 있었으나 현재는 종료했다.
+
+| 확인 항목 | 실제 결과 |
+|---|---|
+| J406 → 운영 AWS의 established 연결 | 0 |
+| J406 분석/TTS 리스너 8080/8083 | 없음 |
+| J406 서비스 계정 프로세스 | 0 |
+| 전용 supervisor | 분석/TTS·러너·AWS 터널 감시기 3개 종료, 자동 시작·재시작 비활성 |
+| Jupyter 자동 시작 | 프로젝트 hook 2개 비활성, 저장소 템플릿에서도 J406 제외 |
+| 호스트 정책 | `retired=True`, AWS transport 없음, root/operator 기동 거부 |
+| 설치된 호스트 정책 | 활성 설치·controller·복구·터널 경로 4개 모두 새 코드와 일치 |
+| AWS의 J406 전용 SSH 권한 | 키 4종, 인증 항목 6개 철회 |
+| AWS 구 전달 포트 | 28022/28080/28083 리스너·허용 제거 |
+| J406 임시 관리 리스너 | 22133 종료, systemd unit inactive/masked |
+| J406 복구 export | `b2-j406` 제공 종료, 기존 B2 자료는 보존 |
+| GitHub 등록 | J406 ID 23 제거, 4168 ID 24 online/idle 유지 |
+| 4168 연결 | 41822/41880/41883 유지, 공개 worker 일치 |
+| 운영 상태 | 공개 음성·영상·TTS·Backend handoff 모두 200 |
+| 개인 PC 관리 접속 | 기존 공개키와 정상 SSH 포트 22 보존 |
+
+기존 인증 자료를 파괴하지 않고 실행 경로에서 분리했다. 서비스·러너·백업의
+활성 인증 파일 7개는 각 설정 위치의 root 전용 `retired-j406/`로 이동했다.
+J406 전용 SSH 키 5쌍은 `.ssh/retired-intelligentai-j406/`로 이동했다.
+비활성 디렉터리는 root 소유·0700, 파일은 root 소유·0600이며 값을 출력하거나
+일반 묶음·Git에 넣지 않았다. 개인 SSH 키는 유지했다. 4168과 공유하는 API
+자격증명을 전역 폐기하여 새 운영에 영향을 주는 방식은 사용하지 않았다.
+
+AWS의 관리 unit·설정도 삭제 대신 root 전용 비활성 위치로 이동하고 마스크했다.
+권한 철회 작업을 마치기 위한 임시 SSH 세션은 마지막 확인 후 종료했다.
+설정과 확인 근거는 AWS의
+`/root/.config/intelligentai/decommission-j406-20261129/`와 J406의
+`/opt/intelligentai/ops/decommission-j406-20261129/`에 비밀값 없이 기록했다.
+
+모델·기존 분석 결과·사용자 계정의 다른 프로젝트를 삭제하지 않았다.
+J406을 다시 운영에 쓰려면 호스트 정책과 서버 권한을 명시적으로 변경하고
+러너를 재등록해야 한다. 단순 재부팅이나 Jupyter 시작으로 재연결되지 않는다.
+테스트·실제 분석·합성·화면 검증은 생성하거나 실행하지 않았다.
+
+연결 해제 변경의 CI에서 worker 이미지가 코드 복사 전 Ubuntu 패키지 인덱스
+다운로드에 실패했다. 재시도와 HTTPS 전환 후에도 기본 archive/security 서버의
+연결 거부·시간 초과가 반복됐고 NVIDIA의 HTTPS 저장소는 응답했다.
+Ubuntu의 Azure 미러에서는 noble·noble-security의 공개 InRelease가 모두
+200으로 응답했다. worker Dockerfile은
+`https://azure.archive.ubuntu.com/ubuntu`를 사용하고, 인덱스 오류 시 설치를
+계속하지 않도록 `apt-get update --error-on=any`를 적용했다. 이 미러의
+archive/security 사용은 [Microsoft의 Ubuntu 이미지 절차](https://github.com/MicrosoftDocs/azure-compute-docs/blob/main/articles/virtual-machines/linux/create-upload-ubuntu.md)에도 명시돼 있다.
+Ubuntu archive keyring·서명/TLS 검증, 패키지 목록·기본 이미지 digest와
+4168 실행 중인 환경은 변경하지 않았다.
