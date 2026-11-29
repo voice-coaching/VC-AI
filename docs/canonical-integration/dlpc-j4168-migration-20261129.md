@@ -52,10 +52,12 @@ Jupyter hook은 대상의 복구 helper를 호출한다. 루트 런타임이 없
 
 `production-owner`의 값이 실제 호스트와 일치해야 운영을 시작한다. 배포
 러너도 같은 조건을 적용한다. 현재 컨테이너의 기존 등록은 재사용하며
-GitHub에 중복 등록하지 않는다. 컨테이너 재생성용 `runner-j4168` 복구
-코드는 준비했으나, 인증·RSA 파일의 AWS 보관은 자동 승인 검토에서 거절되어
-사용자의 특정 전송 승인 대기 상태다. 아직 credential을 AWS로 복사하지
-않았다. 일반 묶음·공유 홈에도 credential을 저장하지 않는다.
+GitHub에 중복 등록하지 않는다. 컨테이너 재생성용 `runner-j4168` 역할에는
+사용자 승인에 따라 `.runner`, `.credentials`, `.credentials_rsaparams`를
+AWS의 `/root/.config/intelligentai/dlpc-recovery-20261006/runner-j4168.json`에
+보관했다. 이 설정은 root 소유·0600이며, 암호화된 SSH의 stdin으로만
+전달했다. 고정 복구 경로에서 다시 읽어 원본 3개와 바이트 일치를 확인했다.
+일반 묶음·공유 홈·Git에는 credential을 저장하지 않는다.
 
 인증된 GitHub API가 반환한 실제 저장소는 `voice-coaching/VC-AI`다.
 workflow·배포 controller·등록 URL을 이 값으로 정합화한다. 배포 workflow는
@@ -107,6 +109,27 @@ Python 구문, Git diff, 프로젝트 제약, Markdown 링크, 저장소 source 
 통과했다. 실제 분석·합성·화면·단위/회귀 테스트는 만들거나 실행하지 않았다.
 컨테이너를 지우고 다시 만드는 검증도 하지 않았다.
 
-남은 설정은 컨테이너 재생성 시 배포 러너 등록을 자동 복구하기 위한
-credential 보관 승인이다. 현재 운영과 main 배포에 쓰는 로컬 등록은 정상이다.
+## 러너 복구 설정 완료
+
+2026-11-29 **07:52:14 UTC** 사용자 승인을 받은 credential 보관을 완료했고,
+**07:53:14 UTC** 4168의 운영용 고정 SSH 경로로 읽어 원본과 일치를 확인했다.
+
+| 확인 항목 | 실제 결과 |
+|---|---|
+| AWS 보관 파일 | root 소유, 0600 |
+| 복구 credential | 3개 중 3개 일치 |
+| 원본 등록 | ID 24, `intelligentai-dlpc-j4168`, 변경 없음 |
+| GitHub 러너 상태 | 4168 online/idle, J406 offline |
+| 공개 음성·영상·브라우저 영상·TTS | 모두 200 |
+| Backend handoff | 200, supported/admissionEnabled true |
+| 공개 worker | `b4db9fef-d6b2-4fd1-9e40-2f2e17f5123f`, 변경 없음 |
+| GPT 모델 | `gpt-6-luna`, 변경 없음 |
+
+AWS의 root 전용 `migration-j4168-20261129/runner-backup.json`과 4168의
+`/opt/intelligentai/ops/migration-j4168-20261129/summary.json`에 비밀값 없는
+설정·확인 결과를 기록했다. 후자의 `runnerCredentialAwsBackup`은 `READY`다.
+서비스 재시작·컨테이너 재생성·테스트·실제 분석 또는 합성 요청은 하지 않았다.
+
+이번 이전에 남은 설정은 없다. 컨테이너 재생성 후 전체 복구 동작은 실행하지
+않았으며, 현재 등록과 운영 상태 및 credential 복구 경로의 일치까지 확인했다.
 J406의 기존 설치·운영 파일은 롤백용으로 보존한다.
