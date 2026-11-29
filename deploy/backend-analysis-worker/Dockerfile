@@ -13,7 +13,17 @@ ENV DEBIAN_FRONTEND=noninteractive \
     PYTHONPATH=/app/src:/app/seungun/src \
     PATH=/app/.venv/bin:/usr/bin:/bin
 
-RUN apt-get update \
+# GitHub builders may block Ubuntu archive HTTP; keep the official hosts over TLS.
+RUN set -eu; \
+    for source in /etc/apt/sources.list /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do \
+        if [ -f "$source" ]; then \
+            sed -i \
+                -e 's|http://archive.ubuntu.com/ubuntu|https://archive.ubuntu.com/ubuntu|g' \
+                -e 's|http://security.ubuntu.com/ubuntu|https://security.ubuntu.com/ubuntu|g' \
+                "$source"; \
+        fi; \
+    done; \
+    apt-get update --error-on=any \
     && apt-get install --yes --no-install-recommends \
         ffmpeg libseccomp2 libsndfile1 openjdk-21-jre-headless passwd \
         python3.12 python3.12-venv python3-pip \
