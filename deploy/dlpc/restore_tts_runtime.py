@@ -19,6 +19,8 @@ AFTER = '8f25077eab50503b914e530866225d8984899dac2dcbf2791c622d90c36ea83b'
 FINGERPRINTS = {
     'J3990.2020067.notebook.dlpc': 'ace97bc52df31f304513bc5f18177669723fe996f5cd19235691a5449d9f3766',
     'J406.2020067.notebook.dlpc': 'e9080fe0f1736d30116355ff88c5259a02b32a3e37953072adba0e75b34b8003',
+    # Same pinned media binaries and synthesis assets, observed 2026-11-29.
+    'J4168.2020067.notebook.dlpc': 'e9080fe0f1736d30116355ff88c5259a02b32a3e37953072adba0e75b34b8003',
 }
 
 
