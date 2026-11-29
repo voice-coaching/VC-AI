@@ -12,7 +12,7 @@
 | 장애 이력 | [10/15 cold 복구](../docs/canonical-integration/incident-20261015-dlpc-cold-recovery.md), [10/16 이전](../docs/canonical-integration/dlpc-to-dlpc-migration-execution-20261016.md) |
 | 과거 RunPod 복구 | [RunPod 안내](../deploy/runpod/README.md). [Clova 안내](../deploy/runpod/README.legacy-clova.md)는 폐기 경로의 이력이다. |
 
-11/29 기록은 J4168의 운영 전환과 당시 readiness를 보고한다. J406은 롤백 설치를 보존한 채 분석·TTS·러너를 중지하고 자동 시작 소유권을 차단했다. 이전 RunPod 상태·볼륨 과금은 이번 조사에서 확인하지 않았다. 과거 주소·PID·GPU·가격을 운영 기본값으로 복사하지 않는다.
+11/29 기록은 J4168의 운영 전환과 J406의 완전한 운영 연결 해제를 보고한다. J406은 retired 호스트이며 AWS 인증·전달 포트·임시 관리 리스너·GitHub 러너 등록·프로젝트 자동 시작을 해제했다. 기존 모델·결과와 root 전용 비활성 인증 자료는 보존하며 자동 롤백 대상으로 사용하지 않는다. 이전 RunPod 상태·볼륨 과금은 이번 조사에서 확인하지 않았다. 과거 주소·PID·GPU·가격을 운영 기본값으로 복사하지 않는다.
 
 ## 운영 요청의 순서
 

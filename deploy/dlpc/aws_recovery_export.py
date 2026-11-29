@@ -16,8 +16,7 @@ import urllib.request
 ROOT = Path('/root/.config/intelligentai/dlpc-recovery-20261006')
 BUCKET = 'e5cc71977ef1880ca60b0c17'
 PREFIX = 'intelligentai/recovery/dlpc-20261006/'
-READERS = {'b2': ('b2-reader.json', PREFIX),
-           'b2-j406': ('b2-reader-j406.json', 'intelligentai/recovery/dlpc-j406-20261016/')}
+READERS = {'b2': ('b2-reader.json', PREFIX)}
 
 
 def private(name):

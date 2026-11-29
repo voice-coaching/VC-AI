@@ -18,17 +18,15 @@ HOSTS = {
         aws_known_hosts='.ssh/intelligentai_aws_known_hosts',
         tunnel=dict(admin=18022, analysis=18080, tts=18083),
         recovery='dlpc-20261006', runner_name='intelligentai-dlpc'),
-    # Migration target 2026-10-16. Own key and loopback ports, separate from J3990;
-    # AWS host key verified against the PC's trusted session (ED25519 McMjBmO5…).
+    # Retired 2026-11-29 after the J4168 cutover. Preserve account metadata for
+    # diagnostics, with no transport or permission to start production/recovery.
     'J406.2020067.notebook.dlpc': dict(
         operator='2020067', uid=120067, gid=1000, home='/home/2020067',
         tools_python='/home/2020067/.local/share/intelligentai/python/cpython-3.12.3/bin/python3.12',
         supervisor_bin='/usr/gatoai/python/extra/system-py3.10/bin',
-        aws_host='13.209.184.226', aws_port=22132,
-        aws_key='.ssh/intelligentai_aws_j406_20261016',
-        aws_known_hosts='.ssh/intelligentai_aws_known_hosts',
-        tunnel=dict(admin=28022, analysis=28080, tts=28083),
-        # Own B2 prefix/reader (AWS exporter operation 'b2-j406'); J3990 cu13 assets do not run here.
+        retired=True,
+        aws_host=None, aws_port=None, aws_key=None, aws_known_hosts=None,
+        tunnel={},
         recovery='dlpc-j406-20261016', runner_name='intelligentai-dlpc-j406'),
     # 2026-11-29: Ubuntu 22.04, four CPUs, 16 GiB RAM, one RTX A5000.
     # Separate ingress, enrollment and pinned NAS snapshot; no J406 ownership.
@@ -50,7 +48,13 @@ class Identity:
         self.__dict__.update(row)
         self.home = Path(row['home'])
 
+    def require_active(self):
+        if getattr(self, 'retired', False):
+            raise ValueError('DLPC_HOST_DECOMMISSIONED')
+        return self
+
     def aws(self):
+        self.require_active()
         if not (self.aws_port and self.aws_key and self.aws_known_hosts and self.tunnel):
             raise ValueError('AWS_TRANSPORT_NOT_CONFIGURED_FOR_HOST')
         return dict(host=self.aws_host, port=self.aws_port, key=self.home / self.aws_key,
@@ -83,11 +87,11 @@ def current():
 def require_root():
     if os.geteuid() != 0:
         raise ValueError('EXPECTED_DLPC_ROOT_REQUIRED')
-    return current()
+    return current().require_active()
 
 
 def require_operator():
     identity = current()
     if os.getuid() != identity.uid:
         raise ValueError('EXPECTED_DLPC_USER_REQUIRED')
-    return identity
+    return identity.require_active()
