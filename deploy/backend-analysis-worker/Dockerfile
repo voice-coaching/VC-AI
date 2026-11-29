@@ -13,13 +13,13 @@ ENV DEBIAN_FRONTEND=noninteractive \
     PYTHONPATH=/app/src:/app/seungun/src \
     PATH=/app/.venv/bin:/usr/bin:/bin
 
-# GitHub builders may block Ubuntu archive HTTP; keep the official hosts over TLS.
+# Use Ubuntu's Azure mirror over TLS when the primary archive is unreachable.
 RUN set -eu; \
     for source in /etc/apt/sources.list /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do \
         if [ -f "$source" ]; then \
             sed -i \
-                -e 's|http://archive.ubuntu.com/ubuntu|https://archive.ubuntu.com/ubuntu|g' \
-                -e 's|http://security.ubuntu.com/ubuntu|https://security.ubuntu.com/ubuntu|g' \
+                -e 's|http://archive.ubuntu.com/ubuntu|https://azure.archive.ubuntu.com/ubuntu|g' \
+                -e 's|http://security.ubuntu.com/ubuntu|https://azure.archive.ubuntu.com/ubuntu|g' \
                 "$source"; \
         fi; \
     done; \

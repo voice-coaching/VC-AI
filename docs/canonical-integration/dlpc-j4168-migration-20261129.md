@@ -177,9 +177,12 @@ J406을 다시 운영에 쓰려면 호스트 정책과 서버 권한을 명시�
 테스트·실제 분석·합성·화면 검증은 생성하거나 실행하지 않았다.
 
 연결 해제 변경의 CI에서 worker 이미지가 코드 복사 전 Ubuntu 패키지 인덱스
-다운로드에 실패했다. 같은 head의 재시도에서도 공식 archive/security 서버의
-HTTP 80 연결 거부·시간 초과가 반복됐고 NVIDIA의 HTTPS 저장소는 응답했다.
-worker Dockerfile은 공식 Ubuntu 호스트를 유지한 채 HTTPS를 사용하고,
-인덱스 오류 시 설치를 계속하지 않도록 `apt-get update --error-on=any`를
-적용했다. 이미지의 패키지 목록·기본 이미지 digest와 4168 실행 중인 환경은
-변경하지 않았다.
+다운로드에 실패했다. 재시도와 HTTPS 전환 후에도 기본 archive/security 서버의
+연결 거부·시간 초과가 반복됐고 NVIDIA의 HTTPS 저장소는 응답했다.
+Ubuntu의 Azure 미러에서는 noble·noble-security의 공개 InRelease가 모두
+200으로 응답했다. worker Dockerfile은
+`https://azure.archive.ubuntu.com/ubuntu`를 사용하고, 인덱스 오류 시 설치를
+계속하지 않도록 `apt-get update --error-on=any`를 적용했다. 이 미러의
+archive/security 사용은 [Microsoft의 Ubuntu 이미지 절차](https://github.com/MicrosoftDocs/azure-compute-docs/blob/main/articles/virtual-machines/linux/create-upload-ubuntu.md)에도 명시돼 있다.
+Ubuntu archive keyring·서명/TLS 검증, 패키지 목록·기본 이미지 digest와
+4168 실행 중인 환경은 변경하지 않았다.
