@@ -5,7 +5,7 @@
 ## 먼저 확인할 사실
 
 - 로컬 기준 조사: **2026-10-19**, `chore/repository-start-20261019`, HEAD `ee8eefb377226d42b59b05d1b06950b050ca1b5e`. [조사 결과·범위·남은 불일치](../docs/project-survey-20261019.md)를 참조한다.
-- 최근 운영 기록은 [10/16 DLPC J406 이전](../docs/canonical-integration/dlpc-to-dlpc-migration-execution-20261016.md)이다. 이는 당시 관측이며 현재 서버의 상태·배포 SHA를 새로 확인한 결과가 아니다.
+- 최근 운영 기록은 [11/29 DLPC J4168 이전](../docs/canonical-integration/dlpc-j4168-migration-20261129.md)이다. 문서의 관측 시점 이후 상태·배포 SHA는 새로 확인한다.
 - 실제 패키지는 `src/voice_coach`와 `seungun/src`다. FastAPI는 HTTP 경계에 쓰인다. `app/features` 디렉토리를 전제로 파일을 만들거나 전체 구조를 바꾸지 않는다.
 - `runpod`라는 파일명·계약 이름은 DLPC 이전 후에도 유지된다. 이름만으로 호스팅 환경이나 신규 접수 가능 버전을 판단하지 않는다.
 

@@ -22,7 +22,7 @@ AWS 진입점, 시작 복구와 GitHub 배포를 포함한다. 연구 데이터 
 | GPU driver | 615.71.09 |
 | 루트 디스크 | 50 GiB, 준비 전 여유 52,695,740,416 bytes |
 | 자원 프로필 | 원본과 동일한 `dlpc-4cpu` |
-| AWS loopback | 관리 41822 / 분석 41880 / TTS 41883 |
+| AWS loopback | 관리 41822 / 분석 41880 / TTS 41883, 하나의 자동 복구 터널 |
 | 배포 러너 | `intelligentai-dlpc-j4168` 전용 라벨 |
 
 런타임 원본은 `/opt/intelligentai`, `/workspace/intelligentai`,
@@ -51,10 +51,11 @@ Jupyter hook은 대상의 복구 helper를 호출한다. 루트 런타임이 없
 운영 helper digest는 별도로 추적한다.
 
 `production-owner`의 값이 실제 호스트와 일치해야 운영을 시작한다. 배포
-러너도 같은 조건을 적용한다. 재생성 시 등록 credential은 AWS의 별도
-`runner-j4168` 역할에서 받고 root 런타임에만 설치한다. 일반 묶음·공유
-홈에는 credential을 저장하지 않는다. 현재 컨테이너의 기존 등록은 재사용하며
-GitHub에 중복 등록하지 않는다.
+러너도 같은 조건을 적용한다. 현재 컨테이너의 기존 등록은 재사용하며
+GitHub에 중복 등록하지 않는다. 컨테이너 재생성용 `runner-j4168` 복구
+코드는 준비했으나, 인증·RSA 파일의 AWS 보관은 자동 승인 검토에서 거절되어
+사용자의 특정 전송 승인 대기 상태다. 아직 credential을 AWS로 복사하지
+않았다. 일반 묶음·공유 홈에도 credential을 저장하지 않는다.
 
 인증된 GitHub API가 반환한 실제 저장소는 `voice-coaching/VC-AI`다.
 workflow·배포 controller·등록 URL을 이 값으로 정합화한다. 배포 workflow는
@@ -70,5 +71,42 @@ workflow·배포 controller·등록 URL을 이 값으로 정합화한다. 배포
 6. 공개·인증·Backend/TTS 상태를 확인하고 4168 배포 러너를 등록한다.
 7. 원본 자동 시작을 차단하고 일시 연결·이전용 credential을 정리한다.
 
-준비 중이다. 실제 전환 결과·관측 시각·남은 작업은 완료 시 이 절에 기록한다.
-원본 설치와 AWS 이전 설정은 운영 전환 확인 전까지 롤백용으로 유지한다.
+2026-11-29 **07:19:59 UTC** 공개 진입점 전환을 확인했다.
+
+| 확인 항목 | 실제 결과 |
+|---|---|
+| 전송 상태 파일 | 4,468개, 318,121,894 bytes, digest 불일치 0 |
+| 원본 진행 작업 | 음성/direct/영상 모두 0 확인 후 정상 종료 |
+| 공개 `/readyz`, `/direct/readyz` | 200, ready |
+| 인증 `/health/services`, `/health/deployment` | 200, 원본과 동일한 코드·CORE/H5 |
+| 독립 영상·브라우저 영상 | 200, executorConfigured/admissionEnabled true |
+| Backend handoff | 200, supported/admissionEnabled true |
+| 독립 TTS | 200, `melo-ko-practice-dlpc-r1` |
+| 공개 worker | `b4db9fef-d6b2-4fd1-9e40-2f2e17f5123f`, J4168과 일치 |
+| GPT 모델 | `gpt-6-luna`, 기존 H5 유지 |
+| TTS fingerprint | `e9080fe0f1736d30116355ff88c5259a02b32a3e37953072adba0e75b34b8003` |
+| 설치 후 루트 여유 | 20,201,967,616 bytes, 대용량 접수의 14 GiB 기준 이상 |
+| GPU 여유 / RAM available | 18,899 MiB / 10,832,876 KiB |
+| 자원 계획 | 동시 compute 1, request 4; 4 CPU·단일 GPU에 자동 제한 |
+| 배포 러너 | GitHub ID 24, 전용 라벨 포함 online/idle |
+| 원본 러너 | ID 23 offline, 원본 분석·TTS·러너 STOPPED |
+| 현재 설치의 실제 시작 절차 | `production_and_deployment_ready` 완료 |
+
+nginx reload 직후 첫 공개 조회가 502였으며, reload가 반영된 뒤 새 연결에서
+위 상태를 확인했다. 새 분석 주소는 41880, TTS는 41883이다. nginx 설정
+SHA-256은 `561ece007b306c3f0c85824e9d70498d59081cdc553660bb3292bad366593adf`다.
+이전 설정과 전환 기록은 AWS root 전용
+`/root/.config/intelligentai/migration-j4168-20261129/`에 보존한다.
+
+처음 기동 시 독립 영상 스풀의 상위 디렉터리에 서비스 계정 쓰기 권한이
+없었다. `prepare_restored_runtime.py`에 알려진 독립 영상 spool/work 두 경로만
+추가하여 해결했다. 모델·분석 수식·점수 threshold는 바꾸지 않았다.
+
+Python 구문, Git diff, 프로젝트 제약, Markdown 링크, 저장소 source pin
+정적 검사를 통과했다. GitHub 기본 의존성 설치·worker 이미지 빌드도
+통과했다. 실제 분석·합성·화면·단위/회귀 테스트는 만들거나 실행하지 않았다.
+컨테이너를 지우고 다시 만드는 검증도 하지 않았다.
+
+남은 설정은 컨테이너 재생성 시 배포 러너 등록을 자동 복구하기 위한
+credential 보관 승인이다. 현재 운영과 main 배포에 쓰는 로컬 등록은 정상이다.
+J406의 기존 설치·운영 파일은 롤백용으로 보존한다.

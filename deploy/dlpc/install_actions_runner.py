@@ -34,7 +34,7 @@ import socket
 import subprocess
 if os.geteuid()!=0 or socket.gethostname()!=HOSTNAME:
     raise SystemExit('EXPECTED_DLPC_ROOT')
-if HOSTNAME == 'J4168.2020067.notebook.dlpc':
+if HOSTNAME in ('J406.2020067.notebook.dlpc', 'J4168.2020067.notebook.dlpc'):
     owner=Path('/home/2020067/.local/share/intelligentai/recovery/production-owner')
     if owner.is_symlink() or not owner.is_file() or owner.read_text()!=HOSTNAME+'\\n':
         raise SystemExit('PRODUCTION_OWNER_REQUIRED')

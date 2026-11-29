@@ -33,6 +33,13 @@ def main():
     ):
         if settings.get(key) != expected:
             raise ValueError('DIRECT_RUNTIME_PATH_CHANGED')
+    audiovisual = ()
+    if 'AI_INDEPENDENT_AV_SPOOL_ROOT' in settings:
+        if (settings['AI_INDEPENDENT_AV_SPOOL_ROOT'] != '/workspace/intelligentai/independent-av-spool'
+                or settings.get('AI_INDEPENDENT_AV_WORKSPACE_ROOT') != '/var/lib/intelligentai/work/independent-av'):
+            raise ValueError('INDEPENDENT_AV_RUNTIME_PATH_CHANGED')
+        audiovisual = (('/workspace/intelligentai/independent-av-spool', 10001, 0o700),
+                       ('/var/lib/intelligentai/work/independent-av', 10001, 0o700))
     for name, owner, mode in (
         ('/run/intelligentai', 0, 0o711), ('/run/intelligentai/logs', 0, 0o700),
         ('/run/intelligentai/worker', 10001, 0o700),
@@ -51,7 +58,7 @@ def main():
         ('/var/lib/intelligentai/work/canonical', 10001, 0o700),
         ('/var/lib/intelligentai/work/direct', 10001, 0o700),
         ('/workspace/intelligentai/direct-spool', 10001, 0o700),
-    ):
+    ) + audiovisual:
         p = Path(name)
         p.mkdir(parents=True, exist_ok=True)
         if p.resolve(strict=True) != p or not p.is_dir():

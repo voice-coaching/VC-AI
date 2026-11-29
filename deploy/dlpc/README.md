@@ -1,5 +1,9 @@
 # DLPC deployment
 
+Current operational target: [DLPC J4168, migrated 2026-11-29](../../docs/canonical-integration/dlpc-j4168-migration-20261129.md).
+Its restricted AWS forwards are 41822/41880/41883, and deployment requires the
+`intelligentai-dlpc-j4168` runner label. The sections below are dated observations.
+
 ## Unified v6 source contract — 2026-10-19
 
 New internal admissions use request v4, result v6 and handoff v2 for both audio

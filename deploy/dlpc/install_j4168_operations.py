@@ -10,7 +10,7 @@ FILES = ('host_identity.py', 'recover_on_start.py', 'restore_assets_j4168.py', '
          'install_j4168_operations.py', 'restore_tts_runtime.py',
          'receive_settings.py', 'install_actions_runner.py', 'deploy_source.py',
          'github_deploy.py', 'coordinated_release.py', 'install_startup_hook.py',
-         'jupyter_server_config.py')
+         'jupyter_server_config.py', 'start_aws_tunnel.py', 'prepare_restored_runtime.py')
 
 
 def atomic(path, raw, mode=0o640, gid=10001):
@@ -56,6 +56,12 @@ def main():
     if Path('/var/lib/intelligentai-actions').exists():
         import install_actions_runner
         atomic(ops / 'start_runner.py', install_actions_runner.startup(identity).encode(), 0o600, 0)
+    tunnel = identity.home / '.local/share/intelligentai/aws-tunnel'
+    tunnel.mkdir(mode=0o700, parents=True, exist_ok=True)
+    os.chown(tunnel, identity.uid, identity.gid)
+    for name in ('host_identity.py', 'start_aws_tunnel.py'):
+        atomic(tunnel / name, contents[name], 0o600, identity.gid)
+        os.chown(tunnel / name, identity.uid, identity.gid)
     record = dict(hostname=identity.hostname,
                   files={name: hashlib.sha256(raw).hexdigest() for name, raw in contents.items()})
     atomic(ops / 'j4168-operations.json', (json.dumps(record, sort_keys=True) + '\n').encode(), 0o600, 0)
